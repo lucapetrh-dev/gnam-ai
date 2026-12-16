@@ -1,0 +1,18 @@
+services:
+  app:
+    build: ..
+    environment:
+      ACCESS_ISSUER: ${ACCESS_ISSUER:?required}
+      ACCESS_AUDIENCE: ${ACCESS_AUDIENCE:?required}
+      OWNER_EMAIL: ${OWNER_EMAIL:?required}
+    volumes:
+      - diary:/app/data
+    restart: unless-stopped
+  tunnel:
+    image: ${TUNNEL_IMAGE:?set a pinned cloudflared image}
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?required}
+    restart: unless-stopped
+volumes:
+  diary:

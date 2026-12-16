@@ -1,0 +1,52 @@
+import { z } from "zod";
+const values = z.array(z.number().min(0).max(1000000)).length(4);
+const date = z.iso.date();
+const id = z.string().min(1).max(64);
+const food = z.object({
+  id,
+  name: z.string().trim().min(1).max(100),
+  grams: z.number().positive().max(100000),
+  values,
+  favorite: z.boolean(),
+});
+function unique<T extends z.ZodType<{ id: string }>>(schema: T) {
+  return z
+    .array(schema)
+    .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length);
+}
+const schema = z.object({
+  foods: unique(food),
+  meals: unique(food.extend({ date })),
+  water: unique(
+    z.object({ id, date, ml: z.number().int().positive().max(10000) }),
+  ),
+  goals: z.array(
+    z.object({ date, values: values.refine((v) => v.every((n) => n > 0)) }),
+  ),
+});
+export type State = z.infer<typeof schema>;
+export type Food = z.infer<typeof food>;
+export const validate = (s: unknown) => schema.parse(s);
+export const initial: State = { foods: [], meals: [], water: [], goals: [] };
+export function shift(date: string, n: number) {
+  return new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
+}
+export function portion(f: Food, grams: number) {
+  return {
+    ...f,
+    id: crypto.randomUUID(),
+    grams,
+    values: f.values.map((n) => (n * grams) / f.grams),
+  };
+}
+export function day(s: State, date: string) {
+  const meals = s.meals.filter((m) => m.date === date);
+  const goals = s.goals
+    .filter((g) => g.date <= date)
+    .sort((a, b) => b.date.localeCompare(a.date))[0]?.values ?? [0, 0, 0, 0];
+  const left = goals.map(
+    (v, i) => v - meals.reduce((a, m) => a + m.values[i], 0),
+  );
+  const water = s.water.filter((w) => w.date === date);
+  return { meals, goals, left, water, ml: water.reduce((a, w) => a + w.ml, 0) };
+}
