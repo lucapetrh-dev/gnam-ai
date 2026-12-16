@@ -229,3 +229,67 @@ p[role] {
     font-size: 12px;
   }
 }
+.secondary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 12px 0;
+  background: white;
+  border-radius: 20px;
+  text-align: center;
+  padding: 12px;
+}
+select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  margin: 8px 0;
+}
+summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    background: #121411;
+    color: #f6f7f3;
+  }
+  article,
+  .list,
+  dialog,
+  .secondary,
+  button,
+  input,
+  .ring span,
+  dialog input:not([type="checkbox"]) {
+    background: #242824;
+    border-color: #393c37;
+  }
+  .week button,
+  small,
+  center {
+    color: #c1c6bf;
+  }
+  .week [aria-pressed="true"],
+  .primary {
+    color: #171a16;
+    background: #ebf3e5;
+  }
+  button:hover,
+  .primary:hover {
+    color: #171a16;
+    background: #cadfc2;
+  }
+  .row {
+    border-color: #454945;
+  }
+}

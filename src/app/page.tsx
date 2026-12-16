@@ -14,6 +14,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { initial, day, shift, portion, Food, State } from "../diary/model";
+import Recipe from "../diary/Recipe";
+import { extras, nutrients } from "../diary/model";
 const labels = ["Calories", "Protein", "Carbs", "Fat"],
   colors = ["#22251e", "#de6b61", "#e49a30", "#548ac7"];
 const today = () =>
@@ -116,6 +118,7 @@ export default function Home() {
       name: String(form.get("name")),
       grams: num("grams"),
       values,
+      extra: nutrients.map((k) => (form.get(k) === "" ? null : num(k))),
       favorite: food?.favorite ?? false,
     };
     if (modal === "Custom food" || modal === "Edit food")
@@ -214,6 +217,14 @@ export default function Home() {
               </article>
             ))}
           </section>
+          <section className="secondary">
+            {extras(d.meals).map((n, i) => (
+              <div key={i}>
+                <small>{nutrients[i]}</small>
+                <b>{n === null ? "—" : Number(n.toFixed(1))}</b>
+              </div>
+            ))}
+          </section>
           <button className="water" onClick={() => show("Water")}>
             <Droplet />
             Water <b>{d.ml} ml</b>
@@ -277,7 +288,25 @@ export default function Home() {
             )}
           </div>
           {error && <p role="alert">{error}</p>}
-          {library ? (
+          {modal === "Recipe" ? (
+            <Recipe
+              foods={s.foods}
+              item={food}
+              busy={busy}
+              save={(item) =>
+                save({
+                  ...s,
+                  foods: [item, ...s.foods.filter((f) => f.id !== item.id)],
+                })
+              }
+              remove={() =>
+                save(
+                  { ...s, foods: s.foods.filter((f) => f.id !== food?.id) },
+                  true,
+                )
+              }
+            />
+          ) : library ? (
             <>
               <input
                 placeholder="Search foods and recipes"
@@ -286,7 +315,11 @@ export default function Home() {
               />
               <button onClick={() => show("Custom food")}>
                 <Plus />
-                New food or recipe
+                New food
+              </button>
+              <button onClick={() => show("Recipe")}>
+                <Plus />
+                New recipe
               </button>
               {[...s.foods]
                 .sort((a, b) => Number(b.favorite) - Number(a.favorite))
@@ -323,7 +356,13 @@ export default function Home() {
                         {f.grams} g · {Math.round(f.values[0])} kcal
                       </small>
                     </button>
-                    <button onClick={() => show("Edit food", f)}>Edit</button>
+                    <button
+                      onClick={() =>
+                        show(f.ingredients ? "Recipe" : "Edit food", f)
+                      }
+                    >
+                      Edit
+                    </button>
                   </div>
                 ))}
             </>
@@ -442,6 +481,23 @@ export default function Home() {
                         ))}
                       </section>
                     </>
+                  )}
+                  {!goal && !log && (
+                    <details>
+                      <summary>More nutrients · optional</summary>
+                      {nutrients.map((k, i) => (
+                        <label key={k}>
+                          {k}
+                          <input
+                            name={k}
+                            type="number"
+                            min="0"
+                            step="any"
+                            defaultValue={food?.extra?.[i] ?? undefined}
+                          />
+                        </label>
+                      ))}
+                    </details>
                   )}
                   {(meal || modal === "Add meal") && (
                     <label>
